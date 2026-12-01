@@ -168,6 +168,16 @@ core `2026.11.0`, which v1.2 is based on (`UPSTREAM_BASE` records the tag).
 
 Everything else is byte-identical to core 2026.11.0.
 
+## Changes in v1.5.1
+
+- **Accepts `pyinsteon` 1.8.x.** Home Assistant 2026.12 ships pyinsteon 1.8.1
+  (device-controlled scenes); the requirement was capped below 1.8, which would have made
+  2026.12 install 1.7.x for this integration instead. The range is now `>=1.7.0,<1.9`, so
+  2026.11 keeps its 1.7.0 and 2026.12 keeps its 1.8.1. No code changes: verified with
+  core's Insteon suite on 2026.11.3 with pyinsteon 1.7.0 and on 2026.12.0b3 with 1.8.1.
+- `scripts/upstream-diff.sh` fetches through the authenticated GitHub API; the raw file
+  host had started rate-limiting it.
+
 ## Changes in v1.5.0
 
 - **On level and ramp rate entities** on every dimmer: `number.<device>_on_level` as a
@@ -257,12 +267,13 @@ Everything else is byte-identical to core 2026.11.0.
 
 | Release | Home Assistant | Notes |
 |---|---|---|
-| v1.2.x | 2026.11.x | Based on core 2026.11.0. Verified against core's own Insteon test suite at 2026.11.0. |
+| v1.5.1 and later 1.x | 2026.11.x and 2026.12.x | Based on core 2026.11.0. Also verified on 2026.12.0b3 with pyinsteon 1.8.1. |
+| v1.2.0 to v1.5.0 | 2026.11.x | Based on core 2026.11.0. Verified against core's own Insteon test suite at 2026.11.0. |
 | v1.1.x | 2026.8.x to 2026.10.x | Based on core 2026.9.1. Loads on 2026.11 too, with deprecation warnings in the log. |
 | v1.0.x | 2026.8.x only | Behaviour-identical to the pre-HACS fork. |
 
-Requirements are `pyinsteon>=1.7.0,<1.8` and `insteon-frontend-home-assistant>=0.7.0,<0.8`:
-the versions core 2026.11 pins, with room for patch releases. Hassfest rejects exact pins
+Requirements are `pyinsteon>=1.7.0,<1.9` and `insteon-frontend-home-assistant>=0.7.0,<0.8`:
+the versions core 2026.11 and 2026.12 pin, with room for patch releases. Hassfest rejects exact pins
 on packages core itself depends on. `probatio` is not declared as a requirement
 on purpose: core pins it, and pinning it here would fight core's pin on future releases.
 
