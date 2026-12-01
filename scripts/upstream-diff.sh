@@ -16,14 +16,18 @@ BASE="${2:-$(cat "$REPO/UPSTREAM_BASE")}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+# The authenticated API, not raw.githubusercontent.com, which rate-limits (429).
+raw() {  # raw <tag> <path>
+  gh api -H "Accept: application/vnd.github.raw" "repos/home-assistant/core/contents/$2?ref=$1"
+}
+
 fetch() {  # fetch <tag> <dir>
   local tag="$1" dir="$2" path
   mkdir -p "$dir/api"
   gh api "repos/home-assistant/core/git/trees/$tag?recursive=1" \
     --jq '.tree[] | select(.type=="blob") | select(.path | startswith("homeassistant/components/insteon/")) | .path' \
   | while read -r path; do
-      curl -sfL "https://raw.githubusercontent.com/home-assistant/core/$tag/$path" \
-        -o "$dir/${path#homeassistant/components/insteon/}"
+      raw "$tag" "$path" > "$dir/${path#homeassistant/components/insteon/}"
     done
 }
 
@@ -46,7 +50,7 @@ echo "===== requirements / python ====="
 diff <(python3 -c "import json;print('\n'.join(json.load(open('$WORK/base/manifest.json'))['requirements']))") \
      <(python3 -c "import json;print('\n'.join(json.load(open('$WORK/new/manifest.json'))['requirements']))") \
   && echo "requirements unchanged" || true
-curl -sfL "https://raw.githubusercontent.com/home-assistant/core/$TAG/pyproject.toml" | grep requires-python
+raw "$TAG" pyproject.toml | grep requires-python
 
 echo
 echo "===== this repo vs core $TAG, files upstream touched ====="
