@@ -9,15 +9,14 @@ from pytest_homeassistant.common import MockConfigEntry, load_json_object_fixtur
 
 from homeassistant.components import insteon
 from homeassistant.components.insteon.const import (
-    ATTR_PROPERTY,
-    ATTR_VALUE,
     DOMAIN,
-    SRV_SET_DEVICE_PROPERTY,
+    InsteonService,
+    InsteonServiceArgument,
 )
 from homeassistant.components.insteon.services import async_setup_services
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.const import ATTR_DEVICE_ID
+from homeassistant.const import CommonServiceArgument
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 
@@ -52,8 +51,12 @@ async def _setup(hass: HomeAssistant, kpl_properties_data) -> tuple[MockDevices,
 async def _call(hass: HomeAssistant, device_id: str, name: str, value: str) -> None:
     await hass.services.async_call(
         DOMAIN,
-        SRV_SET_DEVICE_PROPERTY,
-        {ATTR_DEVICE_ID: device_id, ATTR_PROPERTY: name, ATTR_VALUE: value},
+        InsteonService.SET_DEVICE_PROPERTY,
+        {
+            CommonServiceArgument.DEVICE_ID: device_id,
+            InsteonServiceArgument.PROPERTY: name,
+            InsteonServiceArgument.VALUE: value,
+        },
         blocking=True,
     )
 
@@ -61,7 +64,7 @@ async def _call(hass: HomeAssistant, device_id: str, name: str, value: str) -> N
 async def test_service_registered(hass: HomeAssistant) -> None:
     """The action is registered alongside the core ones."""
     async_setup_services(hass)
-    assert hass.services.has_service(DOMAIN, SRV_SET_DEVICE_PROPERTY)
+    assert hass.services.has_service(DOMAIN, InsteonService.SET_DEVICE_PROPERTY)
 
 
 async def test_not_loaded(hass: HomeAssistant) -> None:
