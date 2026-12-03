@@ -13,7 +13,7 @@ from homeassistant.components import insteon
 from homeassistant.components.insteon import (
     DOMAIN,
     entity as insteon_entity,
-    property_entity,
+    services as insteon_services,
     utils as insteon_utils,
 )
 from homeassistant.components.number import (
@@ -89,7 +89,7 @@ def platforms_only():
 def enabled_by_default():
     """The entities are disabled by default; enable them for the tests."""
     with patch.object(
-        property_entity.InsteonPropertyEntity,
+        insteon_entity.InsteonPropertyEntity,
         "_attr_entity_registry_enabled_default",
         True,
     ):
@@ -105,7 +105,7 @@ def patch_setup_and_devices():
         patch.object(insteon, "devices", devices),
         patch.object(insteon_utils, "devices", devices),
         patch.object(insteon_entity, "devices", devices),
-        patch.object(property_entity, "devices", devices),
+        patch.object(insteon_services, "devices", devices),
     ):
         yield
 
