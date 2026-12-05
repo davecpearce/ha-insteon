@@ -294,24 +294,24 @@ async def test_ramp_rate_select_options_and_write(
     select_id = _entity_id(hass, SELECT_DOMAIN, RAMP_RATE_IN_SEC)
 
     state = hass.states.get(select_id)
-    assert state.state == "0.5 s"  # fixture ramp_rate code 28
+    assert state.state == "0_5_s"  # fixture ramp_rate code 28
     options = state.attributes["options"]
     assert len(options) == 31
-    assert options[0] == "0.1 s"
-    assert options[-1] == "8 min"
-    assert "1.5 min" in options
+    assert options[0] == "0_1_s"
+    assert options[-1] == "8_min"
+    assert "1_5_min" in options
 
     await hass.services.async_call(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
-        {ATTR_ENTITY_ID: select_id, ATTR_OPTION: "2 min"},
+        {ATTR_ENTITY_ID: select_id, ATTR_OPTION: "2_min"},
         blocking=True,
     )
     await hass.async_block_till_done()
     devices[KPL].async_write_config.assert_awaited_once()
     assert devices[KPL].properties[RAMP_RATE].value == 0x0A  # 120 s
     assert devices[KPL].configuration[RAMP_RATE_IN_SEC].value == 120
-    assert hass.states.get(select_id).state == "2 min"
+    assert hass.states.get(select_id).state == "2_min"
 
 
 async def test_ramp_rate_same_option_does_not_write(
@@ -324,7 +324,7 @@ async def test_ramp_rate_same_option_does_not_write(
     await hass.services.async_call(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
-        {ATTR_ENTITY_ID: select_id, ATTR_OPTION: "0.5 s"},
+        {ATTR_ENTITY_ID: select_id, ATTR_OPTION: "0_5_s"},
         blocking=True,
     )
     devices[KPL].async_write_config.assert_not_awaited()
@@ -340,4 +340,4 @@ async def test_ramp_rate_follows_raw_property(
     with publish_to_exact_listeners_only():
         devices[KPL].properties[RAMP_RATE].set_value(0x1B)  # 2 s
     await hass.async_block_till_done()
-    assert hass.states.get(select_id).state == "2 s"
+    assert hass.states.get(select_id).state == "2_s"

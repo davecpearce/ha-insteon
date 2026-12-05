@@ -131,7 +131,7 @@ property, so relay switches get the LED pair and dimmers get all four:
 | `number.<device>_led_brightness` | `led_dimming` | 0 to 127 |
 | `switch.<device>_led` | `led_off`, inverted | on means the LED is lit |
 | `number.<device>_on_level` | `on_level` | shown as 0 to 100 %, stored as 0 to 255 |
-| `select.<device>_ramp_rate` | `ramp_rate_in_seconds` | one of the device's 31 fixed rates, `0.1 s` to `8 min` |
+| `select.<device>_ramp_rate` | `ramp_rate_in_seconds` | one of the device's 31 fixed rates, 0.1 seconds to 8 minutes (option keys `0_1_s` to `8_min`) |
 
 The ramp rate is a select rather than a number because the device only supports 31
 specific durations, unevenly spaced (0.1, 0.2, 0.3, 0.5, 2, 4.5 ... 47 s, then 1 to

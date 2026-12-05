@@ -15,10 +15,9 @@ from .utils import async_add_insteon_property_entities
 
 
 def _ramp_rate_option(seconds: float) -> str:
-    """Return the option for a ramp rate, like 0.5 s or 1.5 min."""
-    if seconds >= 60:
-        return f"{seconds / 60:g} min"
-    return f"{seconds:g} s"
+    """Return the option for a ramp rate, like 0_5_s or 1_5_min."""
+    value, unit = (seconds / 60, "min") if seconds >= 60 else (seconds, "s")
+    return f"{value:g}_{unit}".replace(".", "_")
 
 
 # A device has a fixed set of ramp rates, from 0.1 seconds to 8 minutes.
