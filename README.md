@@ -155,7 +155,7 @@ target:
 ## Other differences from core
 
 Documented here so they are deliberate rather than accidental. Measured against
-core `2026.12.0`, which v1.6 is based on (`UPSTREAM_BASE` records the tag).
+core `2026.12.0`, which v1.6 and v1.7 are based on (`UPSTREAM_BASE` records the tag).
 
 | Area | Change | Why |
 |---|---|---|
@@ -167,6 +167,19 @@ core `2026.12.0`, which v1.6 is based on (`UPSTREAM_BASE` records the tag).
 | `brand/` | Insteon icon, the same asset core uses | Required by HACS |
 
 Everything else is byte-identical to core 2026.12.0.
+
+## Changes in v1.7.0
+
+- **Ramp rate options are keys with translated labels.** The states of
+  `select.<device>_ramp_rate` changed from labels such as `0.5 s` and `1.5 min` to keys
+  such as `0_5_s` and `1_5_min`; the interface shows "0.5 seconds" and "1.5 minutes".
+  This is how core wants select options written. **Breaking** for an automation or script
+  that passes the old text to `select.select_option` or compares the state with it: use the
+  key instead. The 31 rates themselves are unchanged.
+- **Configuration entities moved into core's module layout.** `property_entity.py` is
+  gone: the base class is in `entity.py`, the helpers in `utils.py`, and each entity class
+  in its platform module, which is what core's pylint rules require. Entity IDs, unique
+  IDs and behaviour are unchanged, so nothing needs re-enabling.
 
 ## Changes in v1.6.0
 
@@ -280,7 +293,7 @@ Everything else is byte-identical to core 2026.12.0.
 
 | Release | Home Assistant | Notes |
 |---|---|---|
-| v1.6.x | 2026.12.x | Based on core 2026.12.0. Verified against core's own Insteon test suite at 2026.12.0. |
+| v1.6.x, v1.7.x | 2026.12.x | Based on core 2026.12.0. Verified against core's own Insteon test suite at 2026.12.0. |
 | v1.5.1 | 2026.11.x and 2026.12.x | Based on core 2026.11.0. Also verified on 2026.12.0b3 with pyinsteon 1.8.1, and on hardware on 2026.12.0. |
 | v1.2.0 to v1.5.0 | 2026.11.x | Based on core 2026.11.0. Verified against core's own Insteon test suite at 2026.11.0. |
 | v1.1.x | 2026.8.x to 2026.10.x | Based on core 2026.9.1. Loads on 2026.11 too, with deprecation warnings in the log. |
