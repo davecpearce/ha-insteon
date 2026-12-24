@@ -168,6 +168,19 @@ core `2026.12.0`, which v1.6 and v1.7 are based on (`UPSTREAM_BASE` records the 
 
 Everything else is byte-identical to core 2026.12.0.
 
+## Changes in v1.7.1
+
+Two fixes to how the configuration entities write to a device, found in review of the
+pull request to Home Assistant core:
+
+- **A request made during a write is no longer dropped.** Turning an LED off and on again
+  before the device had acknowledged the first write could skip the second write and leave
+  the LED off. Writes to one device now run one after the other.
+- **Unwritten changes from the Insteon panel are left alone.** pyinsteon writes every
+  changed property of a device at once, so an entity write also sent any change that was
+  made in the panel but not yet written with **Write to device**. Those changes now stay
+  pending and only the entity's own property is written.
+
 ## Changes in v1.7.0
 
 - **Ramp rate options are keys with translated labels.** The states of

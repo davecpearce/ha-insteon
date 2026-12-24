@@ -1,5 +1,6 @@
 """Tests for the fork-only device configuration entities (number, select, switch)."""
 
+import asyncio
 from contextlib import contextmanager
 from unittest.mock import AsyncMock, patch
 
@@ -341,3 +342,72 @@ async def test_ramp_rate_follows_raw_property(
         devices[KPL].properties[RAMP_RATE].set_value(0x1B)  # 2 s
     await hass.async_block_till_done()
     assert hass.states.get(select_id).state == "2_s"
+
+
+async def test_overlapping_requests_are_carried_out_in_order(
+    hass: HomeAssistant, kpl_properties_data
+) -> None:
+    """A request made during a write runs after that write instead of being dropped."""
+    _, switch_id = await _setup(hass, kpl_properties_data)
+    device = devices[KPL]
+    flag = device.operating_flags[LED_OFF]
+    write_started = asyncio.Event()
+    finish_write = asyncio.Event()
+
+    async def write_config():
+        """Send the value the flag has when the write starts, apply it later."""
+        new_value = flag.new_value
+        write_started.set()
+        await finish_write.wait()
+        with publish_to_exact_listeners_only():
+            flag.set_value(new_value)
+        return ResponseStatus.SUCCESS
+
+    device.async_write_config = AsyncMock(side_effect=write_config)
+
+    turn_off = hass.async_create_task(
+        hass.services.async_call(
+            SWITCH_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: switch_id}, blocking=True
+        )
+    )
+    await write_started.wait()
+    turn_on = hass.async_create_task(
+        hass.services.async_call(
+            SWITCH_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: switch_id}, blocking=True
+        )
+    )
+    # Give the second request time to run while the first write is not finished.
+    for _ in range(10):
+        await asyncio.sleep(0)
+    second_request_waits = not turn_on.done()
+
+    finish_write.set()
+    await turn_off
+    await turn_on
+    await hass.async_block_till_done()
+
+    assert second_request_waits
+    assert flag.value is False
+    assert hass.states.get(switch_id).state == STATE_ON
+    assert device.async_write_config.await_count == 2
+
+
+async def test_pending_panel_changes_are_not_written(
+    hass: HomeAssistant, kpl_properties_data
+) -> None:
+    """A change staged in the Insteon panel stays staged when an entity writes."""
+    _, switch_id = await _setup(hass, kpl_properties_data)
+    device = devices[KPL]
+    on_level = device.properties[ON_LEVEL]
+    current_value = on_level.value
+    on_level.new_value = current_value - 100
+
+    await hass.services.async_call(
+        SWITCH_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: switch_id}, blocking=True
+    )
+    await hass.async_block_till_done()
+
+    assert device.operating_flags[LED_OFF].value is True
+    assert on_level.value == current_value
+    assert on_level.new_value == current_value - 100
+    device.async_write_config.assert_awaited_once()
